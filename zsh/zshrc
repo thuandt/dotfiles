@@ -152,7 +152,11 @@ _lazy_cache_completion() {
     if [[ -r "$comp_file" ]]; then
       [[ "$mode" == "python" ]] && { (( ${+functions[bashcompinit]} )) || { autoload -Uz bashcompinit && bashcompinit; }; }
       source "$comp_file" 2>/dev/null
-      (( ${+functions[compdef]} )) && _comps[$cmd]="_$cmd" 2>/dev/null
+      if [[ "$mode" == "python" ]]; then
+        (( ${+functions[compdef]} )) && _comps[$cmd]="_python_argcomplete" 2>/dev/null
+      else
+        (( ${+functions[compdef]} )) && _comps[$cmd]="_$cmd" 2>/dev/null
+      fi
     fi
   fi
 }
