@@ -18,16 +18,10 @@ fi
 export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 export HIST_STAMPS="yyyy-mm-dd"
 
-# Activate mise early for CLI tools (aws, node, python, go, etc.)
-(( ${+commands[mise]} )) && eval "$(mise activate zsh)"
-
 # Cache and completion paths for OMZ & custom completions
 : "${ZSH_CACHE_DIR:=${XDG_CACHE_HOME:-$HOME/.cache}/zsh}"
 [[ -d "$ZSH_CACHE_DIR/completions" ]] || mkdir -p "$ZSH_CACHE_DIR/completions"
 (( ${fpath[(Ie)"$ZSH_CACHE_DIR/completions"]} )) || fpath=("$ZSH_CACHE_DIR/completions" $fpath)
-
-# Direnv hook (below instant prompt)
-(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv hook zsh)"
 
 # ------------------------------------------------------------------------------
 # 3. Zinit Framework Bootstrap
@@ -51,6 +45,12 @@ zinit lucid light-mode skip"dircolors-material" for annexes zsh-users+fast conso
 
 # Powerlevel10k Theme
 zinit depth='1' atload'source ~/.p10k.zsh' for romkatv/powerlevel10k
+
+# Activate mise after Zinit/compinit so mise reuses compdef instead of running compinit -i twice
+(( ${+commands[mise]} )) && eval "$(mise activate zsh)"
+
+# Direnv hook (after mise so it uses the direct binary instead of mise shim)
+(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv hook zsh)"
 
 # ------------------------------------------------------------------------------
 # 5. Core Zsh Libraries & Synchronous Plugins
@@ -190,6 +190,7 @@ zinit wait'0b' lucid light-mode id-as'cli-completions' atload'
   _lazy_cache_completion stern --completion=zsh
   _lazy_cache_completion vault completion zsh
   _lazy_cache_completion yq completion zsh
+  _lazy_cache_completion step completion zsh
 ' for zdharma-continuum/null
 
 # ------------------------------------------------------------------------------
