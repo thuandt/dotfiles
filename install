@@ -1,30 +1,87 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 BASE_CONFIG="base"
 CONFIG_SUFFIX=".yaml"
 
 META_DIR="meta"
 CONFIG_DIR="configs"
-PLUGINS_DIR="plugins"
-PROFILES_DIR="profiles"
-
 DOTBOT_DIR="dotbot"
 DOTBOT_BIN="bin/dotbot"
 
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTBOT_CMD="${BASE_DIR}/${META_DIR}/${DOTBOT_DIR}/${DOTBOT_BIN}"
+
+usage() {
+  cat <<EOF
+Usage: $(basename "$0") [dotbot-options] [--update] [extra-config ...]
+
+Options:
+  --update        Update the dotbot git submodule to remote HEAD
+  -n, --dry-run   Print what would be done without making changes
+  -v, --verbose   Enable verbose dotbot output (-vv for command output)
+  -q, --quiet     Suppress most dotbot output
+  -h, --help      Show this help message
+EOF
+}
+
+update_remote=false
+dotbot_args=()
+extra_configs=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --update)
+      update_remote=true
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -n|--dry-run|-q|--quiet|-v|-vv|--verbose|-x|--exit-on-failure|--force-color|--no-color)
+      dotbot_args+=("$1")
+      shift
+      ;;
+    -*)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+    *)
+      extra_configs+=("$1")
+      shift
+      ;;
+  esac
+done
 
 cd "${BASE_DIR}"
-git submodule update --init --recursive --remote
 
-CONFIGS="$(find ${META_DIR}/${CONFIG_DIR}/ -type f -name "*.yaml" -exec basename -s "${CONFIG_SUFFIX}" {} \;)"
+if [[ "${update_remote}" == true ]]; then
+  git submodule update --init --recursive --remote
+else
+  git submodule update --init --recursive
+fi
 
-"${BASE_DIR}/${META_DIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASE_DIR}" -c "${META_DIR}/${BASE_CONFIG}${CONFIG_SUFFIX}"
+mapfile -t configs < <(find "${META_DIR}/${CONFIG_DIR}" -maxdepth 1 -type f -name "*${CONFIG_SUFFIX}" -exec basename -s "${CONFIG_SUFFIX}" {} \; | LC_ALL=C sort)
 
-for config in ${CONFIGS} "${@}"; do
-  echo -e "\nConfigure $config"
-  "${BASE_DIR}/${META_DIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" \
-    -d "${BASE_DIR}" \
-    -c "${META_DIR}/${CONFIG_DIR}/${config}${CONFIG_SUFFIX}"
+config_files=("${META_DIR}/${BASE_CONFIG}${CONFIG_SUFFIX}")
+for config in "${configs[@]}" "${extra_configs[@]}"; do
+  cfg_path="${META_DIR}/${CONFIG_DIR}/${config}${CONFIG_SUFFIX}"
+  if [[ ! -f "${cfg_path}" ]]; then
+    echo "Config not found: ${cfg_path}" >&2
+    exit 1
+  fi
+  # Avoid duplicate entries if extra_configs repeats a discovered config
+  skip=false
+  for existing in "${config_files[@]}"; do
+    if [[ "${existing}" == "${cfg_path}" ]]; then
+      skip=true
+      break
+    fi
+  done
+  [[ "${skip}" == false ]] && config_files+=("${cfg_path}")
 done
+
+"${DOTBOT_CMD}" "${dotbot_args[@]}" -d "${BASE_DIR}" -c "${config_files[@]}"

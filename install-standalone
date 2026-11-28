@@ -1,25 +1,80 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 BASE_CONFIG="base"
 CONFIG_SUFFIX=".yaml"
 
 META_DIR="meta"
 CONFIG_DIR="configs"
-PROFILES_DIR="profiles"
-PLUGINS_DIR="plugins"
-
 DOTBOT_DIR="dotbot"
 DOTBOT_BIN="bin/dotbot"
 
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTBOT_CMD="${BASE_DIR}/${META_DIR}/${DOTBOT_DIR}/${DOTBOT_BIN}"
+
+list_configs() {
+  find "${BASE_DIR}/${META_DIR}/${CONFIG_DIR}" -maxdepth 1 -type f -name "*${CONFIG_SUFFIX}" -exec basename -s "${CONFIG_SUFFIX}" {} \; | LC_ALL=C sort
+}
+
+usage() {
+  cat <<EOF
+Usage: $(basename "$0") [dotbot-options] <config> [config ...]
+
+Options:
+  -n, --dry-run   Print what would be done without making changes
+  -v, --verbose   Enable verbose dotbot output (-vv for command output)
+  -q, --quiet     Suppress most dotbot output
+  -h, --help      Show this help message
+
+Available configs:
+$(list_configs | sed 's/^/  - /')
+EOF
+}
+
+dotbot_args=()
+selected_configs=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -n|--dry-run|-q|--quiet|-v|-vv|--verbose|-x|--exit-on-failure|--force-color|--no-color)
+      dotbot_args+=("$1")
+      shift
+      ;;
+    -*)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+    *)
+      selected_configs+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ${#selected_configs[@]} -eq 0 ]]; then
+  echo "Error: at least one config name is required." >&2
+  echo >&2
+  usage >&2
+  exit 1
+fi
 
 cd "${BASE_DIR}"
-# git submodule update --init --recursive --remote
 
-"${BASE_DIR}/${META_DIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASE_DIR}" -c "${META_DIR}/${BASE_CONFIG}${CONFIG_SUFFIX}"
-
-for config in "${@}"; do
-  "${BASE_DIR}/${META_DIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASE_DIR}" -c "${META_DIR}/${CONFIG_DIR}/${config}${CONFIG_SUFFIX}"
+config_files=("${META_DIR}/${BASE_CONFIG}${CONFIG_SUFFIX}")
+for config in "${selected_configs[@]}"; do
+  cfg_path="${META_DIR}/${CONFIG_DIR}/${config}${CONFIG_SUFFIX}"
+  if [[ ! -f "${cfg_path}" ]]; then
+    echo "Error: unknown config '${config}' (${cfg_path} not found)." >&2
+    echo "Available configs: $(list_configs | paste -sd ', ' -)" >&2
+    exit 1
+  fi
+  config_files+=("${cfg_path}")
 done
+
+"${DOTBOT_CMD}" "${dotbot_args[@]}" -d "${BASE_DIR}" -c "${config_files[@]}"

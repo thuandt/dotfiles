@@ -10,11 +10,41 @@
       "problemMatcher": []
     },
     {
+      "label": "install-all (dry-run)",
+      "type": "shell",
+      "command": "./install -n -v",
+      "problemMatcher": []
+    },
+    {
       "label": "install-standalone",
       "type": "shell",
       "command": "./install-standalone ${input:dotbotConfig}",
       "problemMatcher": []
     },
+    {
+      "label": "install-standalone (dry-run)",
+      "type": "shell",
+      "command": "./install-standalone -n -v ${input:dotbotConfig}",
+      "problemMatcher": []
+    },
+    {
+      "label": "zsh-syntax-check",
+      "type": "shell",
+      "command": "zsh -n zsh/zshrc && zsh -n zsh/zshenv",
+      "problemMatcher": []
+    },
+    {
+      "label": "zsh-benchmark",
+      "type": "shell",
+      "command": "for i in {1..10}; do /usr/bin/time -f \"%e\" zsh -i -c exit 2>&1; done | awk '{sum+=$1; n++} END {printf \"avg: %.3fs (%.1f ms)\\n\", sum/n, (sum/n)*1000}'",
+      "problemMatcher": []
+    },
+    {
+      "label": "dotbot-tests",
+      "type": "shell",
+      "command": "cd meta/dotbot && hatch test",
+      "problemMatcher": []
+    }
   ],
   "inputs": [
     {
@@ -22,13 +52,20 @@
       "id": "dotbotConfig",
       "description": "What config file of dotbot do you want to run?",
       "options": [
-        "git",
-        "zsh",
-        "misc",
-        "systemd",
-        "wezterm",
         "doomemacs",
-        "mpv"
+        "fontconfig",
+        "git",
+        "gnupg",
+        "misc",
+        "mise",
+        "mpv",
+        "ssh",
+        "systemd",
+        "terminals",
+        "userbin",
+        "vim",
+        "wezterm",
+        "zsh"
       ],
       "default": "misc"
     }
