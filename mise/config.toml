@@ -9,7 +9,7 @@ azure = "latest"
 caddy = "latest"
 cfssl = "latest"
 cheat = "latest"
-checkov = "latest"
+checkov = "3.4.5"
 cloud-sql-proxy = "latest"
 cloudflared = "latest"
 cmctl = "latest"
@@ -71,7 +71,7 @@ tfsec = "latest"
 tfstate-lookup = "latest"
 trdsql = "latest"
 "github:harelba/q" = "latest"
-"github:johnkerl/miller" = { version = "latest", exe = "mlr" }
+"github:johnkerl/miller" = { version = "latest", rename_exe = "mlr" }
 "github:rgburke/grv" = "latest"
 upx = "latest"
 usage = "latest"
@@ -82,10 +82,10 @@ yq = "latest"
 "github:haskell/stylish-haskell" = "latest"
 "github:remko/age-plugin-se" = "latest"
 "github:str4d/rage" = "latest"
-"github:exercism/cli" = { version = "latest", exe = "exercism" }
+"github:exercism/cli" = { version = "latest", rename_exe = "exercism" }
 "github:variadico/noti" = "latest"
 "github:PostgREST/postgrest" = "latest"
-"gitlab:gitlab-org/cli" = { version = "latest", exe = "glab" }
+"gitlab:gitlab-org/cli" = { version = "latest", rename_exe = "glab" }
 ast-grep = "latest"
 minisign = "latest"
 node = "lts"
@@ -95,7 +95,6 @@ azure-kubelogin = "latest"
 "github:ggml-org/llama.cpp" = { version = "latest", version_prefix = "b", prerelease = true, asset_pattern = "llama-*-bin-ubuntu-vulkan-x64.tar.gz" }
 btop = "latest"
 "github:graykode/abtop" = "latest"
-bitwarden = "latest"
 bats = "latest"
 fastfetch = "latest"
 "github:kdheepak/taskwarrior-tui" = "latest"
@@ -109,9 +108,11 @@ cosign = "latest"
 direnv = "latest"
 fzf = "latest"
 "github:nklmilojevic/sofka" = "latest"
+step = "latest"
+"github:bitwarden/clients" = { version = "latest", version_prefix = "cli-", asset_pattern = "bw-bit-linux-*.zip" }
 
 [settings]
-auto_update = true
+self_update.auto = true
 minimum_release_age_excludes = [
   "github:ggml-org/llama.cpp",
   "aws-cli",
