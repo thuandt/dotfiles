@@ -2,6 +2,7 @@
 # Antigravity Linux Installer
 # Installs/updates Google Antigravity 2.0 and, optionally, Antigravity IDE on Linux.
 # Resolves official Google tarballs from https://antigravity.google/download.
+# Fixes: https://github.com/opensnap/antigravity/issues/1
 set -euo pipefail
 
 ORIGINAL_ARGS=("$@")
