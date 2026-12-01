@@ -4,7 +4,6 @@
 - clean: ["~/.local/bin/"]
 
 - link:
-    ~/.local/bin:
-      glob: true
-      path: bin/*
+    ~/.local/bin/bluetooth-dualboot:
+      path: bin/bluetooth-dualboot.py
       relink: true

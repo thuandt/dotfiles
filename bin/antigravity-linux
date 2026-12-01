@@ -66,6 +66,10 @@ Options:
   -y, --yes              Non-interactive; assume yes where possible
   -h, --help             Show this help
 
+One-liner install:
+  INSTALLER_URL="https://raw.githubusercontent.com/thuandt/dotfiles/master/bin/antigravity-linux"
+  curl -fsSL "$INSTALLER_URL" | sudo -E env ANTIGRAVITY_LINUX_INSTALLER_URL="$INSTALLER_URL" bash -s -- --all
+
 Update after install:
   sudo antigravity-linux update --all
 USAGE

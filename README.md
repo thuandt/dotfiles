@@ -27,3 +27,9 @@ Available config names: `doomemacs`, `fontconfig`, `git`, `gnupg`, `misc`, `mise
 ## Notes
 - `meta/base.yaml` cleans the home, `.gnupg`, `.config`, `.local/bin`, `.config/htop`, `.config/pgcli`, and `.config/youtube-dl` directories of broken links/old Dotbot entries before linking.
 - Edit or add `meta/configs/*.yaml` to customize what gets linked.
+
+## Antigravity Linux Installer
+```sh
+INSTALLER_URL="https://raw.githubusercontent.com/thuandt/dotfiles/master/bin/antigravity-linux"
+curl -fsSL "$INSTALLER_URL" | sudo -E env ANTIGRAVITY_LINUX_INSTALLER_URL="$INSTALLER_URL" bash -s -- --all
+```
