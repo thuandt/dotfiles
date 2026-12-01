@@ -306,6 +306,31 @@ installed_version() {
   printf '%s' "${ver:-unknown}"
 }
 
+create_workdir() {
+  local min_kb=1048576
+  local candidate avail
+  for candidate in "${ANTIGRAVITY_TMPDIR:-}" "${TMPDIR:-}" "/tmp" "/var/tmp"; do
+    [ -n "$candidate" ] || continue
+    mkdir -p "$candidate" 2>/dev/null || continue
+    avail=$(df -Pk "$candidate" 2>/dev/null | awk 'NR==2 {print $4}')
+    if [ -n "$avail" ] && [ "$avail" -ge "$min_kb" ] 2>/dev/null; then
+      TMPDIR_PATH=$(mktemp -d "$candidate/$PROJECT_NAME.XXXXXX")
+      printf '%s\n' "$TMPDIR_PATH"
+      return 0
+    fi
+  done
+  err "No temporary directory with at least 1 GB free space found (checked TMPDIR, /tmp, /var/tmp)."
+}
+
+download_file() {
+  local url="$1"
+  local dest="$2"
+  if ! curl -fsSL --retry 3 -o "$dest" "$url"; then
+    df -h "$(dirname "$dest")" >&2 || true
+    err "Failed to download $url to $dest"
+  fi
+}
+
 install_desktop_app() {
   local tmpdir="$1"
   local version url
@@ -320,7 +345,7 @@ install_desktop_app() {
 
   log "Downloading Antigravity 2.0 $version for $AG_PLATFORM from Google..."
   local archive="$tmpdir/Antigravity.tar.gz"
-  curl -fsSL --retry 3 -o "$archive" "$url"
+  download_file "$url" "$archive"
   tar -tzf "$archive" > "$tmpdir/desktop-list.txt"
   local top_dir
   top_dir=$(sed -n '1{s#/.*##;p;q}' "$tmpdir/desktop-list.txt")
@@ -376,7 +401,7 @@ install_ide_app() {
 
   log "Downloading Antigravity IDE $version for $AG_PLATFORM from Google..."
   local archive="$tmpdir/Antigravity-IDE.tar.gz"
-  curl -fsSL --retry 3 -o "$archive" "$url"
+  download_file "$url" "$archive"
   tar -tzf "$archive" > "$tmpdir/ide-list.txt"
   local top_dir
   top_dir=$(sed -n '1{s#/.*##;p;q}' "$tmpdir/ide-list.txt")
@@ -580,10 +605,9 @@ print_status() {
 print_downloads() {
   need curl
   need python3
-  local tmp_parent="${TMPDIR:-/var/tmp}"
-  mkdir -p "$tmp_parent"
-  TMPDIR_PATH=$(mktemp -d "$tmp_parent/$PROJECT_NAME.XXXXXX")
-  local tmpdir="$TMPDIR_PATH"
+  local tmpdir
+  tmpdir=$(create_workdir)
+  TMPDIR_PATH="$tmpdir"
   resolve_main_bundle "$tmpdir"
   if [ "$INSTALL_DESKTOP" -eq 1 ]; then
     local version url
@@ -653,10 +677,9 @@ main() {
 
   require_root_or_reexec
   install_deps_debian
-  local tmp_parent="${TMPDIR:-/var/tmp}"
-  mkdir -p "$tmp_parent"
-  TMPDIR_PATH=$(mktemp -d "$tmp_parent/$PROJECT_NAME.XXXXXX")
-  local tmpdir="$TMPDIR_PATH"
+  local tmpdir
+  tmpdir=$(create_workdir)
+  TMPDIR_PATH="$tmpdir"
   resolve_main_bundle "$tmpdir"
   [ "$INSTALL_DESKTOP" -eq 1 ] && install_desktop_app "$tmpdir"
   [ "$INSTALL_IDE" -eq 1 ] && install_ide_app "$tmpdir"
