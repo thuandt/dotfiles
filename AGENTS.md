@@ -98,3 +98,8 @@ All tool themes must adhere strictly to Jan Warchol's canonical **Selenized Dark
 
 - **Format**: Short, imperative, lowercase, no prefixes (e.g. `refactor zshrc and zshenv for performance`).
 - **Review**: Always present the commit message to the user for approval before committing.
+
+### GitHub Account Rule
+
+- **Only use `thuandt`**: In this `dotfiles` repository, always use the `thuandt` GitHub account (never other accounts).
+- Before running any `gh` CLI command, verify `gh auth status` and run `gh auth switch --user thuandt` if `thuandt` is not the active account.
