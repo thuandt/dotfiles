@@ -49,8 +49,15 @@ zinit depth='1' atload'source ~/.p10k.zsh' for romkatv/powerlevel10k
 # Activate mise after Zinit/compinit so mise reuses compdef instead of running compinit -i twice
 (( ${+commands[mise]} )) && eval "$(mise activate zsh)"
 
-# Direnv hook (after mise so it uses the direct binary instead of mise shim)
-(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv hook zsh)"
+# Direnv hook (after mise so it uses the direct binary instead of mise shim; hook output is static, cache it)
+if (( ${+commands[direnv]} )); then
+  _direnv_hook="$ZSH_CACHE_DIR/direnv-hook.zsh"
+  if [[ ! -s "$_direnv_hook" || "$commands[direnv]" -nt "$_direnv_hook" ]]; then
+    direnv hook zsh >| "$_direnv_hook" 2>/dev/null
+  fi
+  [[ -r "$_direnv_hook" ]] && source "$_direnv_hook"
+  unset _direnv_hook
+fi
 
 # ------------------------------------------------------------------------------
 # 5. Core Zsh Libraries & Synchronous Plugins
@@ -71,6 +78,8 @@ zinit lucid light-mode for \
 # ------------------------------------------------------------------------------
 # 6. Deferred Plugins (Loaded asynchronously in Turbo mode)
 # ------------------------------------------------------------------------------
+# Note: zchee/zsh-completions was removed here — it is a stale fork of
+# zsh-users/zsh-completions, which the zsh-users+fast meta-plugin already provides.
 zinit wait lucid light-mode depth=1 for \
   OMZP::gpg-agent \
   OMZP::ansible \
@@ -110,7 +119,6 @@ zinit wait lucid light-mode depth=1 for \
   chrissicool/zsh-256color \
   djui/alias-tips \
   MikeDacre/tmux-zsh-vim-titles \
-  zchee/zsh-completions \
   arzzen/calc.plugin.zsh \
   gradle/gradle-completion \
   pick'manydots-magic' knu/zsh-manydots-magic
@@ -153,9 +161,9 @@ _lazy_cache_completion() {
       [[ "$mode" == "python" ]] && { (( ${+functions[bashcompinit]} )) || { autoload -Uz bashcompinit && bashcompinit; }; }
       source "$comp_file" 2>/dev/null
       if [[ "$mode" == "python" ]]; then
-        (( ${+functions[compdef]} )) && _comps[$cmd]="_python_argcomplete" 2>/dev/null
+        (( ${+functions[compdef]} )) && _comps[$cmd]="_python_argcomplete"
       else
-        (( ${+functions[compdef]} )) && _comps[$cmd]="_$cmd" 2>/dev/null
+        (( ${+functions[compdef]} )) && _comps[$cmd]="_$cmd"
       fi
     fi
   fi
@@ -197,8 +205,12 @@ zinit wait'0b' lucid light-mode id-as'cli-completions' atload'
 # 8. Interactive & Vi-Mode Integrations
 # ------------------------------------------------------------------------------
 _fzf_init() {
-  # Set up fzf key bindings and fuzzy completion
-  source <(fzf --zsh)
+  # Set up fzf key bindings and fuzzy completion (output is static, cache it to avoid forking fzf)
+  local _fzf_cache="$ZSH_CACHE_DIR/fzf.zsh"
+  if [[ ! -s "$_fzf_cache" || "$commands[fzf]" -nt "$_fzf_cache" ]]; then
+    fzf --zsh >| "$_fzf_cache" 2>/dev/null
+  fi
+  [[ -r "$_fzf_cache" ]] && source "$_fzf_cache"
   (( ${+widgets[fzf-completion]} )) && bindkey -M viins '^I' fzf-completion
 }
 
@@ -228,9 +240,10 @@ _history_substring_search_config() {
   bindkey '^ ' autosuggest-execute
 }
 
+# Note: _zsh_autosuggest_start is not needed here — the meta-plugin runs it via
+# atload and the plugin manages its own precmd hook.
 zvm_after_init_commands+=(
   _history_substring_search_config
-  _zsh_autosuggest_start
   _fzf_init
 )
 
@@ -242,8 +255,9 @@ zinit lucid light-mode for \
 # Early source fzf keybindings & completion for prompt 1 consistency
 _fzf_init
 
+# zsh-autosuggestions is intentionally not repeated here: it is already loaded synchronously
+# via the zsh-users+fast meta-plugin (including atload'_zsh_autosuggest_start;').
 zinit wait'0b' lucid light-mode depth=1 for \
-  zsh-users/zsh-autosuggestions \
   zsh-users/zsh-history-substring-search
 
 zinit wait'0c' lucid light-mode for thuandt/zsh-config
