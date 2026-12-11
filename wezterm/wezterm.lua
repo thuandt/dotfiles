@@ -130,78 +130,96 @@ config.keys = {
 -- https://www.nerdfonts.com/cheat-sheet
 local process_icons = {
   -- Shells
-  ["bash"]           = nerdfonts.dev_bash,
-  ["zsh"]            = nerdfonts.dev_terminal,
-  ["fish"]           = nerdfonts.seti_fish,
+  ["bash"]            = nerdfonts.dev_bash,
+  ["zsh"]             = nerdfonts.dev_terminal,
+  ["fish"]            = nerdfonts.seti_fish,
 
   -- Languages & Runtimes
-  ["ruby"]           = nerdfonts.cod_ruby,
-  ["cargo"]          = nerdfonts.dev_rust,
-  ["go"]             = nerdfonts.seti_go,
-  ["lua"]            = nerdfonts.seti_lua,
+  ["ruby"]            = nerdfonts.cod_ruby,
+  ["cargo"]           = nerdfonts.dev_rust,
+  ["go"]              = nerdfonts.seti_go,
+  ["lua"]             = nerdfonts.seti_lua,
 
-  -- Editors & AI
-  ["nvim"]           = nerdfonts.linux_neovim,
-  ["claude"]         = nerdfonts.md_robot_outline,
+  -- Editors
+  ["nvim"]            = nerdfonts.linux_neovim,
+
+  -- AI SaaS Providers (top 5)
+  ["gemini"]          = nerdfonts.cod_sparkle,                    -- Google Gemini CLI
+  ["agy"]             = nerdfonts.md_orbit,                       -- Google Antigravity CLI
+  ["codex"]           = nerdfonts.md_shimmer,                     -- OpenAI Codex CLI
+  ["claude"]          = nerdfonts.md_robot_outline,               -- Anthropic Claude Code
+  ["copilot"]         = nerdfonts.cod_copilot,                    -- GitHub Copilot CLI
+  ["opencode"]        = nerdfonts.md_robot_excited_outline,       -- OpenCode
+  ["cursor-agent"]    = nerdfonts.md_cursor_default_click_outline, -- Cursor CLI
+
+  -- Local LLM & Inference (top 5)
+  ["ollama"]          = nerdfonts.md_horse_variant,               -- Ollama
+  ["vllm"]            = nerdfonts.md_flash,                       -- vLLM
+  ["lms"]             = nerdfonts.md_application_brackets_outline, -- LM Studio CLI
+  ["hf"]              = nerdfonts.md_hand_heart,                  -- Hugging Face CLI
+  ["huggingface-cli"] = nerdfonts.md_hand_heart,                  -- Hugging Face CLI (legacy name)
 
   -- Git & Cloud Platform Specific Icons
-  ["gh"]             = nerdfonts.dev_github_badge,
-  ["glab"]           = nerdfonts.dev_gitlab,
-  ["tig"]            = nerdfonts.dev_git_compare,
-  ["lazygit"]        = nerdfonts.dev_git_branch,
-  ["aws"]            = nerdfonts.dev_aws,
-  ["az"]             = nerdfonts.dev_azure,
-  ["gcloud"]         = nerdfonts.dev_google_cloud,
-  ["helm"]           = nerdfonts.dev_helm,
-  ["terraform"]      = nerdfonts.md_terraform,
+  ["gh"]              = nerdfonts.dev_github_badge,
+  ["glab"]            = nerdfonts.dev_gitlab,
+  ["tig"]             = nerdfonts.dev_git_compare,
+  ["lazygit"]         = nerdfonts.dev_git_branch,
+  ["aws"]             = nerdfonts.dev_aws,
+  ["az"]              = nerdfonts.dev_azure,
+  ["gcloud"]          = nerdfonts.dev_google_cloud,
+  ["helm"]            = nerdfonts.dev_helm,
+  ["terraform"]       = nerdfonts.md_terraform,
 
   -- Databases & Tools
-  ["usql"]           = nerdfonts.dev_database,
-  ["make"]           = nerdfonts.seti_makefile,
-  ["mise"]           = nerdfonts.md_carrot,
-  ["sudo"]           = nerdfonts.fa_hashtag,
-  ["curl"]           = nerdfonts.md_arrow_down_box,
-  ["wget"]           = nerdfonts.md_arrow_down_box,
-  ["ssh"]            = nerdfonts.md_remote_desktop,
-  ["watch"]          = nerdfonts.md_eye_outline,
+  ["usql"]            = nerdfonts.dev_database,
+  ["make"]            = nerdfonts.seti_makefile,
+  ["mise"]            = nerdfonts.md_carrot,
+  ["sudo"]            = nerdfonts.fa_hashtag,
+  ["curl"]            = nerdfonts.md_arrow_down_box,
+  ["wget"]            = nerdfonts.md_arrow_down_box,
+  ["ssh"]             = nerdfonts.md_remote_desktop,
+  ["watch"]           = nerdfonts.md_eye_outline,
 }
 
 -- Fallback pattern rules (Lua regex / pattern matching)
 local process_patterns = {
+  -- Local LLM runners (llama.cpp family: llama-cli, llama-server, llama-quantize, ...)
+  { pattern = "^llama",    icon = nerdfonts.md_horse },
+
   -- Process Monitors (*top, btm)
-  { pattern = "top$",        icon = nerdfonts.md_monitor_eye },     -- htop, btop, atop, abtop, ytop, gtop, nvtop
-  { pattern = "^btm$",       icon = nerdfonts.md_monitor_eye },     -- bottom (btm)
+  { pattern = "top$",      icon = nerdfonts.md_monitor_eye },   -- htop, btop, atop, abtop, ytop, gtop, nvtop
+  { pattern = "^btm$",     icon = nerdfonts.md_monitor_eye },   -- bottom (btm)
 
   -- Git Tools (*git, git-*)
-  { pattern = "git",         icon = nerdfonts.dev_git },             -- git, lazygit, git-lfs, git-town, etc.
+  { pattern = "git",       icon = nerdfonts.dev_git },   -- git, lazygit, git-lfs, git-town, etc.
 
   -- Docker & Containers
-  { pattern = "docker",      icon = nerdfonts.dev_docker },          -- docker, docker-compose, lazydocker
-  { pattern = "podman",      icon = nerdfonts.dev_docker },          -- podman
+  { pattern = "docker",    icon = nerdfonts.dev_docker },   -- docker, docker-compose, lazydocker
+  { pattern = "podman",    icon = nerdfonts.dev_docker },   -- podman
 
   -- Kubernetes Tools (kube*, k9s, k8s, k3s)
-  { pattern = "kube",        icon = nerdfonts.md_kubernetes },       -- kubectl, kubectx, kubens
-  { pattern = "^k[389]s$",   icon = nerdfonts.md_kubernetes },       -- k9s, k8s, k3s
+  { pattern = "kube",      icon = nerdfonts.md_kubernetes },   -- kubectl, kubectx, kubens
+  { pattern = "^k[389]s$", icon = nerdfonts.md_kubernetes },   -- k9s, k8s, k3s
 
   -- Python Runtimes & Tools
-  { pattern = "python",      icon = nerdfonts.dev_python },          -- python, python3, ipython, bpython
-  { pattern = "^py",         icon = nerdfonts.dev_python },          -- pytest, poetry, etc.
+  { pattern = "python",    icon = nerdfonts.dev_python },   -- python, python3, ipython, bpython
+  { pattern = "^py",       icon = nerdfonts.dev_python },   -- pytest, poetry, etc.
 
   -- Editors (vim, nvim, neovim, gvim)
-  { pattern = "vim$",        icon = nerdfonts.dev_vim },             -- vim, nvim, gvim, neovim
+  { pattern = "vim$",      icon = nerdfonts.dev_vim },   -- vim, nvim, gvim, neovim
 
   -- Databases (postgres / mysql)
-  { pattern = "^pg",         icon = nerdfonts.dev_postgresql },      -- psql, pgcli, pg_dump
-  { pattern = "psql",        icon = nerdfonts.dev_postgresql },      -- psql
-  { pattern = "^my",         icon = nerdfonts.dev_mysql },           -- mysql, mycli
+  { pattern = "^pg",       icon = nerdfonts.dev_postgresql },   -- psql, pgcli, pg_dump
+  { pattern = "psql",      icon = nerdfonts.dev_postgresql },   -- psql
+  { pattern = "^my",       icon = nerdfonts.dev_mysql },        -- mysql, mycli
 
   -- Node / JS / TS Runtimes & Package Managers
-  { pattern = "^node",       icon = nerdfonts.dev_nodejs_small },    -- node, nodejs
-  { pattern = "^npm",        icon = nerdfonts.dev_nodejs_small },    -- npm, npx
-  { pattern = "^pnpm",       icon = nerdfonts.dev_nodejs_small },    -- pnpm
-  { pattern = "^yarn",       icon = nerdfonts.dev_nodejs_small },    -- yarn
-  { pattern = "^bun",        icon = nerdfonts.dev_nodejs_small },    -- bun
-  { pattern = "^deno",       icon = nerdfonts.dev_nodejs_small },    -- deno
+  { pattern = "^node",     icon = nerdfonts.dev_nodejs_small },   -- node, nodejs
+  { pattern = "^npm",      icon = nerdfonts.dev_nodejs_small },   -- npm, npx
+  { pattern = "^pnpm",     icon = nerdfonts.dev_nodejs_small },   -- pnpm
+  { pattern = "^yarn",     icon = nerdfonts.dev_nodejs_small },   -- yarn
+  { pattern = "^bun",      icon = nerdfonts.dev_nodejs_small },   -- bun
+  { pattern = "^deno",     icon = nerdfonts.dev_nodejs_small },   -- deno
 }
 
 local icon_active = nerdfonts.md_rocket_launch
