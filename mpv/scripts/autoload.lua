@@ -297,6 +297,7 @@ local function find_and_add_entries()
     end
 
     local path = mp.get_property("path", "")
+
     local dir, filename = utils.split_path(path)
     msg.trace(("dir: %s, filename: %s"):format(dir, filename))
     if o.disabled then
@@ -304,6 +305,11 @@ local function find_and_add_entries()
         return
     elseif #dir == 0 then
         msg.debug("stopping: not a local path")
+        return
+    end
+    local pathinfo = utils.file_info(path)
+    if pathinfo and pathinfo.is_dir then
+        msg.debug("stopping: path is a directory")
         return
     end
 
@@ -371,6 +377,9 @@ local function find_and_add_entries()
     for _, entry in ipairs(pl) do
         added_entries[entry.filename] = true
     end
+
+    -- stop initial file from being added twice
+    added_entries[path] = true
 
     local append = {[-1] = {}, [1] = {}}
     for direction = -1, 1, 2 do -- 2 iterations, with direction = -1 and +1
