@@ -52,10 +52,13 @@ export USE_GKE_GCLOUD_AUTH_PLUGIN=True
 export CLOUDSDK_HOME="${HOME}/Applications/google-cloud-sdk"
 
 # Enhancd & Zoxide
+# v3 renamed the v1 ENHANCD_DISABLE_* options to ENHANCD_ENABLE_*=false
+# (DISABLE_DOT meant the double dot, cd ..); single dot is v3-only
 export ENHANCD_FILTER="fzf:sk"
-export ENHANCD_DISABLE_DOT=1
-export ENHANCD_DISABLE_HYPHEN=1
-export ENHANCD_DISABLE_HOME=1
+export ENHANCD_ENABLE_DOUBLE_DOT=false
+export ENHANCD_ENABLE_SINGLE_DOT=false
+export ENHANCD_ENABLE_HYPHEN=false
+export ENHANCD_ENABLE_HOME=false
 export ENHANCD_HISTORY_ZOXIDE_BACKEND=true
 export ZOXIDE_CMD_OVERRIDE="j"
 
