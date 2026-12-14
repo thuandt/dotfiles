@@ -110,6 +110,7 @@ fzf = "latest"
 "github:nklmilojevic/sofka" = "latest"
 step = "latest"
 "github:bitwarden/clients" = { version = "latest", version_prefix = "cli-", asset_pattern = "bw-bit-linux-*.zip" }
+cloudflare-cf = "latest"
 
 [settings]
 self_update.auto = true
