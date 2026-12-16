@@ -1,0 +1,103 @@
+! Title: Genshin Impact - Game Blocklist
+! Description: Blocks Genshin Impact login, dispatch, CDN, game APIs, updates, and telemetry so the game cannot connect. This is a game-blocking list, not an ad blocklist.
+! Version: 2026-12-16
+! Expires: 7 days
+! Last modified: 2026-12-16
+! License: MIT
+
+! ---------------------------------------------------------------------------
+! Core game: dispatch, matchmaking entry, patches, UGC
+! (yuanshen.com is Genshin-only, so this covers every subdomain)
+! ---------------------------------------------------------------------------
+||yuanshen.com^
+||dispatch-hk4e-global-os-asia.hoyoverse.com^
+||genshin.hoyoverse.com^
+||genshinimpact.hoyoverse.com^
+||cloudgenshin.hoyoverse.com^
+
+! ---------------------------------------------------------------------------
+! Game SDK, login, account, and authentication
+! ---------------------------------------------------------------------------
+||account.hoyoverse.com^
+||api-account-os.hoyoverse.com^
+||passport-api.hoyoverse.com^
+||sdk.hoyoverse.com^
+||sdk-os-static.hoyoverse.com^
+||fastar-sdk-os.hoyoverse.com^
+||hk4e-sdk-os.hoyoverse.com^
+||hk4e-sdk-os-s.hoyoverse.com^
+||hk4e-sdk-os-static.hoyoverse.com^
+||hk4e-pre-sdk-os.hoyoverse.com^
+||account.mihoyo.com^
+||gameapi-account.mihoyo.com^
+||sdk-os-static.mihoyo.com^
+||sdk-static.mihoyo.com^
+||hk4e-sdk.mihoyo.com^
+||hk4e-sdk-os.mihoyo.com^
+||hk4e-sdk-s.mihoyo.com^
+||api-beta-sdk.mihoyo.com^
+||api-beta-sdk-os.mihoyo.com^
+
+! ---------------------------------------------------------------------------
+! Game APIs, announcements, static resources, launcher, and downloads
+! ---------------------------------------------------------------------------
+||hk4e-api-os.hoyoverse.com^
+||hk4e-api-os-static.hoyoverse.com^
+||sg-hk4e-api.hoyoverse.com^
+||sg-hk4e-api-static.hoyoverse.com^
+||public-operation-hk4e-sg.hoyoverse.com^
+||hk4e-ann-api.mihoyo.com^
+||hk4e-api-os-static.mihoyo.com^
+||public-operation-hk4e.mihoyo.com^
+||api-os-takumi.hoyoverse.com^
+||api-os-takumi.mihoyo.com^
+||api-takumi.mihoyo.com^
+||webstatic-sea.hoyoverse.com^
+||webstatic-sea.mihoyo.com^
+||webstatic.hoyoverse.com^
+||webstatic.mihoyo.com^
+||fastcdn.hoyoverse.com^
+||fastcdn.mihoyo.com^
+||uploadstatic-sea.hoyoverse.com^
+||hk4e-launcher-static.hoyoverse.com^
+||hk4e-beta-launcher-static.hoyoverse.com^
+||hk4e-launcher-static.mihoyo.com^
+||launcher-webstatic.hoyoverse.com^
+||launcher-webstatic.mihoyo.com^
+||sg-downloader-api.hoyoverse.com^
+
+! ---------------------------------------------------------------------------
+! Telemetry, logging, analytics, crash reporting, anti-cheat checks
+! ---------------------------------------------------------------------------
+||log-upload-os.hoyoverse.com^
+||ys-log-upload-os.hoyoverse.com^
+||sdk-log-upload-os.hoyoverse.com^
+||ad-log-upload-os.hoyoverse.com^
+||apm-log-upload-os.hoyoverse.com^
+||devlog-upload-os.hoyoverse.com^
+||minor-api-os.hoyoverse.com^
+||abtest-api-data-sg.hoyoverse.com^
+||sg-public-data-api.hoyoverse.com^
+||sentry.eks.hoyoverse.com^
+||sentry-sea.hoyoverse.com^
+||log-upload.mihoyo.com^
+||log-upload-os.mihoyo.com^
+||log-upload-eur.mihoyo.com^
+||log-upload-v6.mihoyo.com^
+||ys-log-upload.mihoyo.com^
+||sdk-log-upload.mihoyo.com^
+||apm-log-upload.mihoyo.com^
+||apm-log-upload-v6.mihoyo.com^
+||h5log-api-dualstack.mihoyo.com^
+||minor-api.mihoyo.com^
+||abtest-api-data.mihoyo.com^
+||apm-api.mihoyo.com^
+||ad-log-upload.mihoyo.com^
+
+! ---------------------------------------------------------------------------
+! Optional: block ALL HoYoverse games and services, including launcher,
+! Honkai, ZZZ, HoYoLAB, and official sites. Uncomment if you want that.
+! ---------------------------------------------------------------------------
+! ||hoyoverse.com^
+! ||mihoyo.com^
+! ||hoyolab.com^
