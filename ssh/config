@@ -4,6 +4,61 @@
 
 Include config.d/*.conf
 
+# Prefer gpg-agent in every session so GUI/systemd-launched ssh does not end
+# up on gcr/ssh (gcr-ssh-agent.socket sets SSH_AUTH_SOCK when it is activated).
+# gpg-agent-ssh-link.service maintains this stable path on Linux; macOS exposes
+# it natively. If the link is absent, keep the default SSH_AUTH_SOCK.
+Match exec "test -S %d/.gnupg/S.gpg-agent.ssh"
+  IdentityAgent ~/.gnupg/S.gpg-agent.ssh
+
+# Host key policy for local/private networks and Tailscale:
+#   accept keys on first contact (TOFU), but keep them in known_hosts and
+#   refuse the connection if an existing key changes.
+# Match host is evaluated against the final HostName, so aliases defined in
+# config.d are covered because this block comes after the Include above.
+Match host localhost,127.*,::1,10.*,192.168.*,100.*
+  StrictHostKeyChecking accept-new
+
+# RFC1918 172.16.0.0/12. OpenSSH has no CIDR support in Match host (Match
+# address is sshd-only), so each /16 has to be listed explicitly.
+Match host 172.16.*,172.17.*,172.18.*,172.19.*,172.20.*,172.21.*,172.22.*,172.23.*,172.24.*,172.25.*,172.26.*,172.27.*,172.28.*,172.29.*,172.30.*,172.31.*
+  StrictHostKeyChecking accept-new
+
+Match host *.ts.net
+  StrictHostKeyChecking accept-new
+
+# Per-account GitHub keys. GitHub forbids registering the same SSH key on two
+# accounts, so each account gets its own Host alias and only offers its key.
+#   github.com         -> personal account, Ed25519 YubiKey key
+#   ghwl               -> secondary account, RSA YubiKey key
+# Git URLs for secondary-account repos use git@ghwl:... via a scoped insteadOf
+# rewrite in a private Git config.
+Host github.com
+  HostName github.com
+  User git
+
+Host ghwl
+  HostName github.com
+  User git
+
+# Use originalhost so resolving ghwl to HostName github.com does not
+# re-match the github.com block and add the wrong account's key as well.
+Match originalhost github.com
+  IdentityFile ~/.ssh/id_yubikey_ecc.pub
+
+Match originalhost ghwl
+  IdentityFile ~/.ssh/id_yubikey_rsa.pub
+
+# Agent-backed keys for all non-GitHub hosts; GitHub hosts above select exactly
+# one key so the wrong account is never authenticated.
+Host * !github.com !ghwl
+  # YubiKey keys are held by the agent (gpg-agent SSH support);
+  #   selecting them via their public key files is the documented way to use
+  #   agent-held token keys together with IdentitiesOnly
+  IdentityFile ~/.ssh/id_yubikey_ecc.pub
+  IdentityFile ~/.ssh/id_yubikey_rsa.pub
+  IdentityFile ~/.ssh/id_mldsa44_ed25519
+
 Host *
   # disable unnecessary forwardings
   ForwardAgent no
@@ -13,15 +68,14 @@ Host *
   Tunnel no
 
   # disable unnecessary authentication methods
-  #   ChallengeResponseAuthentication was renamed to KbdInteractiveAuthentication in OpenSSH 8.7
   KbdInteractiveAuthentication no
   GSSAPIAuthentication no
   HostbasedAuthentication no
 
-  # define authentication methods to be used
-  PasswordAuthentication yes
+  # public-key only by default; per-host fragments opt into password / OTP
+  PasswordAuthentication no
   PubkeyAuthentication yes
-  PreferredAuthentications publickey,password
+  PreferredAuthentications publickey
 
   # disable pre-connection compression as it could cause security issues
   Compression no
@@ -43,11 +97,6 @@ Host *
   # automatically accept rotated host keys of the same type after the first connection
   UpdateHostKeys yes
 
-  # the YubiKey RSA key is held by the agent (gpg-agent SSH support);
-  #   selecting it via its public key file is the documented way to use agent-held
-  #   token keys together with IdentitiesOnly
-  IdentityFile ~/.ssh/id_rsa.pub
-
   # reject RSA host and user keys shorter than 3072 bits
   RequiredRSASize 3072
 
@@ -58,6 +107,9 @@ Host *
   # prefer host certificates to raw keys, with hybrid signatures first in each group
   #   ssh-mldsa44-ed25519 is the ML-DSA-44 + Ed25519 hybrid added in OpenSSH 10.1
   HostKeyAlgorithms ssh-mldsa44-ed25519-cert,ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-mldsa44-ed25519,ssh-ed25519,sk-ssh-ed25519@openssh.com,rsa-sha2-512,rsa-sha2-256
+  # user-key signature algorithms: ML-DSA-44/Ed25519 hybrid, Ed25519 (incl. FIDO), and RSA-SHA2 only
+  #   no NIST P-curves and no SHA-1 ssh-rsa, matching the KexAlgorithms/HostKeyAlgorithms policy
+  PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,ssh-ed25519,sk-ssh-ed25519@openssh.com,rsa-sha2-512,rsa-sha2-256
   MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
 
   # prefer ML-KEM/X25519 (post-quantum, OpenSSH 9.9+); allow both SNTRUP vendor names for
@@ -81,7 +133,8 @@ Host *
   # %C is a hash of %l%h%p%r%j, avoiding both UNIX socket path length limits and
   #   leaking connection details; the socket lives in ~/.ssh instead of world-writable /tmp
   ControlPath ~/.ssh/sockets/%C
-  ControlPersist yes
+  # keep the master for 10 minutes after the last session instead of forever
+  ControlPersist 10m
 
   # increase the number of password retries
   NumberOfPasswordPrompts 5

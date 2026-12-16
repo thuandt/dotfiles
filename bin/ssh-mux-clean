@@ -1,0 +1,21 @@
+#!/bin/sh
+# Description: Remove dead OpenSSH ControlMaster sockets from ~/.ssh/sockets
+
+set -eu
+
+dir="${SSH_SOCKETS_DIR:-$HOME/.ssh/sockets}"
+[ -d "$dir" ] || exit 0
+
+removed=0
+for sock in "$dir"/*; do
+  [ -S "$sock" ] || continue
+  # -F /dev/null keeps user config (Match blocks, Include) out of this check
+  if ssh -F /dev/null -O check -o ControlPath="$sock" placeholder >/dev/null 2>&1; then
+    continue
+  fi
+  rm -f -- "$sock"
+  printf 'removed %s\n' "$sock"
+  removed=$((removed + 1))
+done
+
+[ "$removed" -gt 0 ] || printf 'no stale sockets in %s\n' "$dir"

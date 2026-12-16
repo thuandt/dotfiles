@@ -7,3 +7,6 @@
     ~/.local/bin/bluetooth-dualboot:
       path: bin/bluetooth-dualboot.py
       relink: true
+    ~/.local/bin/ssh-mux-clean:
+      path: bin/ssh-mux-clean
+      relink: true

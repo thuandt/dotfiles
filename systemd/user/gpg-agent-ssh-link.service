@@ -1,0 +1,15 @@
+[Unit]
+Description=Link the gpg-agent SSH socket into ~/.gnupg
+Documentation=man:gpg-agent(1)
+
+[Service]
+# gpg-agent keeps its SSH socket under %t/gnupg on Linux. Point the stable
+# ~/.gnupg path at it so ssh's IdentityAgent works in every session, including
+# GUI/systemd-launched ones. A briefly dangling link is harmless; it becomes
+# valid as soon as gpg-agent-ssh.socket is activated.
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/ln -sfn %t/gnupg/S.gpg-agent.ssh %h/.gnupg/S.gpg-agent.ssh
+
+[Install]
+WantedBy=default.target

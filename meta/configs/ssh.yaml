@@ -12,3 +12,4 @@
 
 - link:
     ~/.ssh/config: ssh/config
+    ~/.ssh/config.d/README.md: ssh/config.d/README.md
