@@ -1,5 +1,5 @@
 ! Title: Genshin Impact - Game Blocklist
-! Description: Blocks Genshin Impact login, dispatch, CDN, game APIs, updates, and telemetry so the game cannot connect. This is a game-blocking list, not an ad blocklist.
+! Description: Blocks Genshin Impact login, dispatch, CDN, game APIs, updates, and telemetry, plus GeForce NOW cloud gaming used to bypass local blocks. This is a game-blocking list, not an ad blocklist.
 ! Version: 2026-12-16
 ! Expires: 7 days
 ! Last modified: 2026-12-16
@@ -93,6 +93,23 @@
 ||abtest-api-data.mihoyo.com^
 ||apm-api.mihoyo.com^
 ||ad-log-upload.mihoyo.com^
+
+! ---------------------------------------------------------------------------
+! Cloud gaming bypass: GeForce NOW (can be used to play Genshin Impact)
+! ---------------------------------------------------------------------------
+||geforcenow.com^
+||geforcenow.nvidia.com^
+||geforcenow-partner.nvidia.com^
+||nvidiagrid.net^
+||nvgs.nvidia.com^
+||gamestream.nvidia.com^
+
+! Optional: also block NVIDIA account login and NVIDIA app APIs for stricter
+! GeForce NOW blocking. Uncomment if GeForce NOW still reaches its login flow.
+! ||login.nvidia.com^
+! ||static-login.nvidia.com^
+! ||accounts.nvidia.com^
+! ||api-prod.nvidia.com^
 
 ! ---------------------------------------------------------------------------
 ! Optional: block ALL HoYoverse games and services, including launcher,
