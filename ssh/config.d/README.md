@@ -75,15 +75,19 @@ Guidelines:
 ## Multiple GitHub accounts
 
 GitHub does not allow the same SSH key to be registered on two accounts. Use
-one `Host` alias per account, each offering only its own key:
+one `Host` alias per account, each offering only its own keys:
 
-- `github.com` → personal account, Ed25519 YubiKey key
-- `ghwl` → secondary account, RSA YubiKey key
+- `github.com` → personal account, RSA + Ed25519 YubiKey keys
+- `ghwl` → secondary account, local file-based Ed25519 key (`~/.ssh/id_ghwl`)
 
 `ghwl` sets `HostName github.com`, so its `IdentityFile` is selected
 with `Match originalhost ghwl` rather than a `Host` block on the
 resolved name. Otherwise resolving the alias to `github.com` can re-match the
-personal block and offer both keys.
+personal block and offer the wrong account's keys.
+
+Order `IdentityFile` entries so an always-attached token is tried first if
+another token is toggled by a monitor or KVM switch; keep the switched token as
+a fallback.
 
 For repositories belonging to the secondary account, rewrite the GitHub SSH
 URL via a directory-scoped `includeIf` private config:
@@ -94,9 +98,11 @@ URL via a directory-scoped `includeIf` private config:
 ```
 
 Verify each account with `ssh -T git@github.com` and `ssh -T git@ghwl`.
-Also remember that `gpg-agent` only exposes SSH keys listed in
-`~/.gnupg/sshcontrol` (or marked `Use-for-ssh` on the card); add the
-auth-subkey keygrips for new YubiKey keys there.
+Also note that `gpg-agent` automatically exposes auth subkeys from all
+inserted OpenPGP cards (ordered by card serial); `~/.gnupg/sshcontrol` is
+deprecated in favor of per-key `Use-for-ssh` attributes. Do not leave two
+cards inserted if they hold the same authentication subkey, or `ssh-add -l`
+will list duplicates and gpg-agent may address the lower-serial card.
 
 ## Keys and agent
 
@@ -138,8 +144,11 @@ Key hygiene rules:
 ## Housekeeping
 
 `ControlMaster` keeps a socket per connection under `~/.ssh/sockets` (`%C`
-name). Sessions that crash can leave a dead socket behind; remove the stale
-ones with:
+name). `%C` hashes the resolved hostname, user, port and jump host, so aliases
+that resolve to the same address (such as two GitHub accounts) would otherwise
+share a master; the GitHub `Host` blocks append the alias to keep their
+sessions separate. Sessions that crash can leave a dead socket behind; remove
+the stale ones with:
 
 ```sh
 ssh-mux-clean

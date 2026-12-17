@@ -28,35 +28,49 @@ Match host *.ts.net
   StrictHostKeyChecking accept-new
 
 # Per-account GitHub keys. GitHub forbids registering the same SSH key on two
-# accounts, so each account gets its own Host alias and only offers its key.
-#   github.com         -> personal account, Ed25519 YubiKey key
-#   ghwl               -> secondary account, RSA YubiKey key
+# accounts, so each account gets its own Host alias and only offers its keys.
+#   github.com         -> personal account, RSA + Ed25519 YubiKey keys
+#   ghwl               -> secondary account, local file-based Ed25519 key
 # Git URLs for secondary-account repos use git@ghwl:... via a scoped insteadOf
 # rewrite in a private Git config.
+#
+# ControlPath uses %C (hash of resolved hostname, user, port, jump host), so
+# aliases resolving to the same HostName would share one ControlMaster and
+# reuse each other's authenticated session. Append the alias to keep them apart.
 Host github.com
   HostName github.com
   User git
+  ControlPath ~/.ssh/sockets/%C.github.com
 
 Host ghwl
   HostName github.com
   User git
+  ControlPath ~/.ssh/sockets/%C.ghwl
 
 # Use originalhost so resolving ghwl to HostName github.com does not
-# re-match the github.com block and add the wrong account's key as well.
+# re-match the github.com block and add the wrong account's keys as well.
 Match originalhost github.com
+  # Prefer the always-attached RSA YubiKey; fall back to the monitor/KVM
+  # switched Ed25519 YubiKey when it is available.
+  IdentityFile ~/.ssh/id_yubikey_rsa.pub
   IdentityFile ~/.ssh/id_yubikey_ecc.pub
 
 Match originalhost ghwl
-  IdentityFile ~/.ssh/id_yubikey_rsa.pub
+  IdentityFile ~/.ssh/id_ghwl
+  # Keep the file-based key out of gpg-agent's SSH agent so only YubiKey
+  # auth subkeys are exposed (otherwise AddKeysToAgent re-adds it there).
+  AddKeysToAgent no
 
-# Agent-backed keys for all non-GitHub hosts; GitHub hosts above select exactly
-# one key so the wrong account is never authenticated.
-Host * !github.com !ghwl
+# Agent-backed keys for all non-GitHub hosts; GitHub hosts and wp-* (file-based
+# key) above select only their own keys so the wrong account's key is never
+# offered. Match originalhost keeps the exclusions stable across OpenSSH's
+# final config pass, where wp-* has already been resolved to its HostName/IP.
+Match originalhost *,!github.com,!ghwl,!wp-*
   # YubiKey keys are held by the agent (gpg-agent SSH support);
   #   selecting them via their public key files is the documented way to use
   #   agent-held token keys together with IdentitiesOnly
-  IdentityFile ~/.ssh/id_yubikey_ecc.pub
   IdentityFile ~/.ssh/id_yubikey_rsa.pub
+  IdentityFile ~/.ssh/id_yubikey_ecc.pub
   IdentityFile ~/.ssh/id_mldsa44_ed25519
 
 Host *
