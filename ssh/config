@@ -147,8 +147,8 @@ Host *
   # %C is a hash of %l%h%p%r%j, avoiding both UNIX socket path length limits and
   #   leaking connection details; the socket lives in ~/.ssh instead of world-writable /tmp
   ControlPath ~/.ssh/sockets/%C
-  # keep the master for 10 minutes after the last session instead of forever
-  ControlPersist 10m
+  # keep the master for 8 hours after the last session instead of forever
+  ControlPersist 8h
 
   # increase the number of password retries
   NumberOfPasswordPrompts 5
