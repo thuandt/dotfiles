@@ -332,15 +332,16 @@ stream_extract_tarball() {
 finalize_app_install() {
   local root="$1"
   local app_dir="$2"
-  local bin_name="$3"
-  local version="$4"
-  local url="$5"
+  local src_bin="$3"
+  local bin_name="$4"
+  local version="$5"
+  local url="$6"
 
   printf '%s\n' "$version" > "${root}.new/.antigravity-linux-version"
   printf '%s\n' "$url" > "${root}.new/.antigravity-linux-source-url"
   fix_chrome_sandbox "${root}.new/$app_dir/chrome-sandbox"
   safe_replace_dir "${root}.new" "$root"
-  ln -sfn "$root/$app_dir/$bin_name" "/usr/local/bin/$bin_name"
+  ln -sfn "$root/$app_dir/$src_bin" "/usr/local/bin/$bin_name"
   mkdir -p /usr/share/icons/hicolor/512x512/apps /usr/share/applications
 }
 
@@ -353,13 +354,20 @@ install_desktop_app() {
   mkdir -p "${root}.new"
   stream_extract_tarball "$DESKTOP_URL" "${root}.new"
 
-  [ -x "${root}.new/$DESKTOP_TOP/antigravity" ] || err "Unexpected Antigravity archive layout (missing $DESKTOP_TOP/antigravity)."
+  local desktop_bin="" candidate
+  for candidate in antigravity-app antigravity; do
+    if [ -x "${root}.new/$DESKTOP_TOP/$candidate" ]; then
+      desktop_bin="$candidate"
+      break
+    fi
+  done
+  [ -n "$desktop_bin" ] || err "Unexpected Antigravity archive layout (missing $DESKTOP_TOP/antigravity-app or antigravity)."
 
   if [ -f "${root}.new/$DESKTOP_TOP/resources/app.asar" ]; then
     asar_extract_icon_png "${root}.new/$DESKTOP_TOP/resources/app.asar" "$icon_staged" || warn "Could not extract desktop icon; continuing."
   fi
 
-  finalize_app_install "$root" "$DESKTOP_TOP" "antigravity" "$DESKTOP_VERSION" "$DESKTOP_URL"
+  finalize_app_install "$root" "$DESKTOP_TOP" "$desktop_bin" "antigravity" "$DESKTOP_VERSION" "$DESKTOP_URL"
 
   if [ -f "$icon_staged" ]; then
     install -m 0644 "$icon_staged" /usr/share/icons/hicolor/512x512/apps/antigravity.png
@@ -390,7 +398,7 @@ install_ide_app() {
 
   [ -x "${root}.new/$install_dir/antigravity-ide" ] || err "Unexpected Antigravity IDE archive layout (missing antigravity-ide)."
 
-  finalize_app_install "$root" "$install_dir" "antigravity-ide" "$IDE_VERSION" "$IDE_URL"
+  finalize_app_install "$root" "$install_dir" "antigravity-ide" "antigravity-ide" "$IDE_VERSION" "$IDE_URL"
 
   local icon_source="$root/$install_dir/resources/app/resources/linux/code.png"
   if [ -f "$icon_source" ]; then
@@ -639,7 +647,7 @@ main() {
 
   local do_desktop=0 do_ide=0
   if [ "$INSTALL_DESKTOP" -eq 1 ]; then
-    if [ "$FORCE" -eq 0 ] && [ -x "/opt/antigravity/$DESKTOP_TOP/antigravity" ] && [ "$(installed_version /opt/antigravity/.antigravity-linux-version)" = "$DESKTOP_VERSION" ]; then
+    if [ "$FORCE" -eq 0 ] && { [ -x "/opt/antigravity/$DESKTOP_TOP/antigravity-app" ] || [ -x "/opt/antigravity/$DESKTOP_TOP/antigravity" ]; } && [ "$(installed_version /opt/antigravity/.antigravity-linux-version)" = "$DESKTOP_VERSION" ]; then
       log "Antigravity 2.0 $DESKTOP_VERSION is already installed."
     else
       do_desktop=1
