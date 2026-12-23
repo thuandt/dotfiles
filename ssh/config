@@ -42,11 +42,6 @@ Host github.com
   User git
   ControlPath ~/.ssh/sockets/%C.github.com
 
-Host ghwl
-  HostName github.com
-  User git
-  ControlPath ~/.ssh/sockets/%C.ghwl
-
 # Use originalhost so resolving ghwl to HostName github.com does not
 # re-match the github.com block and add the wrong account's keys as well.
 Match originalhost github.com
@@ -55,23 +50,17 @@ Match originalhost github.com
   IdentityFile ~/.ssh/id_yubikey_rsa.pub
   IdentityFile ~/.ssh/id_yubikey_ecc.pub
 
-Match originalhost ghwl
-  IdentityFile ~/.ssh/id_ghwl
-  # Keep the file-based key out of gpg-agent's SSH agent so only YubiKey
-  # auth subkeys are exposed (otherwise AddKeysToAgent re-adds it there).
-  AddKeysToAgent no
-
 # Agent-backed keys for all non-GitHub hosts; GitHub hosts and wp-* (file-based
 # key) above select only their own keys so the wrong account's key is never
 # offered. Match originalhost keeps the exclusions stable across OpenSSH's
 # final config pass, where wp-* has already been resolved to its HostName/IP.
-Match originalhost *,!github.com,!ghwl,!wp-*
+Match originalhost *,!github.com,!ghwl,!wl-*,!wp-*
   # YubiKey keys are held by the agent (gpg-agent SSH support);
   #   selecting them via their public key files is the documented way to use
   #   agent-held token keys together with IdentitiesOnly
-  IdentityFile ~/.ssh/id_mldsa44_ed25519
   IdentityFile ~/.ssh/id_yubikey_rsa.pub
   IdentityFile ~/.ssh/id_yubikey_ecc.pub
+  IdentityFile ~/.ssh/id_mldsa44_ed25519
 
 Host *
   # disable unnecessary forwardings
